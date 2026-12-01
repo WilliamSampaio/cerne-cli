@@ -5,6 +5,13 @@ All notable changes to Cerne are documented in this file. This project follows
 
 ## Unreleased
 
+### Fixed
+
+- `cerne init --workflow speckit --runtime claude|codex` and `cerne workflow setup --runtime ...`
+  work again with Spec Kit 1.x. Spec Kit 1.x no longer installs `speckit-taskstoissues`, and Cerne
+  required it, so agent setup failed with "agent integration is incomplete". That skill is now
+  optional: Cerne bridges it only when the installed Spec Kit provides it.
+
 ## 0.13.1 - 2026-12-01
 
 ### Changed

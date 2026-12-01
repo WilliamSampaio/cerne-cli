@@ -174,13 +174,54 @@ func TestWorkflowAgentBridgeUsesCompatibleCodexIntegrationRoot(t *testing.T) {
 	}
 }
 
+func TestWorkflowAgentBridgeBridgesOptionalSkillsOnlyWhenInstalled(t *testing.T) {
+	// Skills installed by `specify integration install` in Spec Kit 1.4.5.
+	specKit1x := []string{"speckit-analyze", "speckit-checklist", "speckit-clarify", "speckit-constitution", "speckit-converge", "speckit-implement", "speckit-plan", "speckit-specify", "speckit-tasks"}
+	for _, test := range []struct {
+		name      string
+		installed []string
+		bridged   bool
+	}{
+		{"spec kit 1.x without taskstoissues", specKit1x, false},
+		{"spec kit 0.x with taskstoissues", append(append([]string{}, specKit1x...), "speckit-taskstoissues"), true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			target := readyAgentTarget("claude", ".claude/skills")
+			target.Setup = func(knowledge string) error {
+				for _, command := range test.installed {
+					path := filepath.Join(knowledge, ".claude", "skills", command, "SKILL.md")
+					if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+						return err
+					}
+					if err := os.WriteFile(path, []byte(fakeSkillContent(command)), 0o644); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+			definition := readySpecKitDefinitionWithAgents()
+			definition.Agents["claude"] = target
+			base, workflow, err := InitWithWorkflowAndRuntime(t.TempDir(), "example", definition, "claude", fakeInitRepository)
+			if err != nil || workflow.State != WorkflowConfigured || workflow.Discovery != WorkflowDiscoveryReady {
+				t.Fatalf("base=%#v workflow=%#v erro=%v", base, workflow, err)
+			}
+			bridge := filepath.Join(filepath.Dir(base.KnowledgePath), ".claude", "skills")
+			assertAgentCommandSet(t, bridge)
+			_, statErr := os.Stat(filepath.Join(bridge, "speckit-taskstoissues", "SKILL.md"))
+			if bridged := statErr == nil; bridged != test.bridged {
+				t.Fatalf("ponte speckit-taskstoissues = %v, esperado %v (erro=%v)", bridged, test.bridged, statErr)
+			}
+		})
+	}
+}
+
 func TestWorkflowAgentBridgeRejectsSymlinkAncestor(t *testing.T) {
 	root := t.TempDir()
 	outside := t.TempDir()
 	if err := os.Symlink(outside, filepath.Join(root, ".agents")); err != nil {
 		t.Skipf("symlink indisponível: %v", err)
 	}
-	err := createRuntimeBridge(root, readyAgentTarget("codex", ".agents/skills"), ".agents/skills")
+	err := createRuntimeBridge(root, readyAgentTarget("codex", ".agents/skills"), ".agents/skills", specKitBridgeCommands)
 	if err == nil {
 		t.Fatal("ponte aceitou ancestral symlink")
 	}
