@@ -266,3 +266,13 @@ func TestCLICompletionInvalidUsage(t *testing.T) {
 		})
 	}
 }
+
+func TestCLICompletionIncludesUnlink(t *testing.T) {
+	binary := buildCLI(t)
+	for _, shell := range []string{"bash", "zsh"} {
+		status, stdout, stderr := executeCLI(t, binary, t.TempDir(), nil, "completion", shell)
+		if status != 0 || stderr != "" || !strings.Contains(stdout, "unlink") {
+			t.Fatalf("%s: status = %d stderr = %q stdout não contém unlink", shell, status, stderr)
+		}
+	}
+}

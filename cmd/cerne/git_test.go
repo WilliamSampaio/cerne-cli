@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -285,4 +286,58 @@ func mustCLIGitOutput(t *testing.T, dir string, args ...string) string {
 		t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, output)
 	}
 	return string(output)
+}
+
+// TestCLIGitInspectKeepsMinimumScope é o teste de integração do Princípio V: registrar
+// repositórios não amplia o escopo entregue a um agente por cerne git inspect.
+func TestCLIGitInspectKeepsMinimumScope(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("Git não está disponível")
+	}
+	binary := buildCLI(t)
+	parent := t.TempDir()
+	root := initWorkspaceWithCLI(t, binary, parent, "example")
+	frontend := filepath.Join(parent, "frontend")
+	if err := os.Mkdir(frontend, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gitOutput(t, frontend, "init", "--quiet")
+	gitOutput(t, frontend, "config", "user.email", "test@example.com")
+	gitOutput(t, frontend, "config", "user.name", "Test")
+	gitOutput(t, frontend, "commit", "--allow-empty", "-m", "init")
+	if status, _, stderr := executeCLI(t, binary, root, nil, "link", "../frontend", "--as", "frontend"); status != 0 {
+		t.Fatalf("registro: status = %d stderr = %q", status, stderr)
+	}
+	environment := replaceEnvironment(portugueseTestEnvironment(), "HOME", t.TempDir())
+
+	names := func(args ...string) []string {
+		status, stdout, stderr := executeCLI(t, binary, root, environment, args...)
+		if status != 0 || stderr != "" {
+			t.Fatalf("%v: status = %d stderr = %q", args, status, stderr)
+		}
+		var snapshot struct {
+			Repositories []struct {
+				Name string `json:"name"`
+			} `json:"repositories"`
+		}
+		if err := json.Unmarshal([]byte(stdout), &snapshot); err != nil {
+			t.Fatalf("JSON inválido: %v", err)
+		}
+		collected := []string{}
+		for _, repository := range snapshot.Repositories {
+			collected = append(collected, repository.Name)
+		}
+		return collected
+	}
+
+	base := []string{"git", "inspect", "--runtime", "codex", "--task", "t-1", "--json"}
+	if got := names(base...); !reflect.DeepEqual(got, []string{"knowledge", "source"}) {
+		t.Fatalf("escopo ampliado sem --repo: %v", got)
+	}
+	if got := names(append(append([]string{}, base...), "--repo", "frontend")...); !reflect.DeepEqual(got, []string{"knowledge", "source", "frontend"}) {
+		t.Fatalf("seleção não aplicada: %v", got)
+	}
+	if status, _, _ := executeCLI(t, binary, root, environment, append(append([]string{}, base...), "--repo")...); status != 2 {
+		t.Fatalf("--repo sem valor status = %d", status)
+	}
 }
