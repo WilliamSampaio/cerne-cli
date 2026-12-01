@@ -5,6 +5,8 @@ All notable changes to Cerne are documented in this file. This project follows
 
 ## Unreleased
 
+## 0.13.2 - 2026-12-01
+
 ### Fixed
 
 - `cerne init --workflow speckit --runtime claude|codex` and `cerne workflow setup --runtime ...`

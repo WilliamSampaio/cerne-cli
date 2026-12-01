@@ -55,7 +55,7 @@ func TestCLIGlobalHelpAndVersion(t *testing.T) {
 		expected string
 	}{
 		{"--help", (localizer{language: localization.Default}).text(messageGlobalHelp)},
-		{"--version", "cerne 0.13.1\n"},
+		{"--version", "cerne 0.13.2\n"},
 	} {
 		t.Run(test.argument, func(t *testing.T) {
 			status, stdout, stderr := executeCLI(t, binary, t.TempDir(), skillHomeEnvironment(t.TempDir()), test.argument)
@@ -175,7 +175,7 @@ func TestCLIEnglishFailuresAndNeutralVersion(t *testing.T) {
 		}
 	}
 	status, stdout, stderr := executeCLI(t, binary, t.TempDir(), environment, "--lang", "en", "--version")
-	if status != 0 || stdout != "cerne 0.13.1\n" || stderr != "" {
+	if status != 0 || stdout != "cerne 0.13.2\n" || stderr != "" {
 		t.Fatalf("version: status=%d stdout=%q stderr=%q", status, stdout, stderr)
 	}
 }
