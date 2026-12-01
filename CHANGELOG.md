@@ -5,6 +5,14 @@ All notable changes to Cerne are documented in this file. This project follows
 
 ## Unreleased
 
+## 0.13.1 - 2026-11-30
+
+### Changed
+
+- Internal maintenance: the CLI entry point and its integration tests are now split into one file
+  per command under `cmd/cerne/`. There is no change to commands, flags, output, exit statuses,
+  manifests, or any other public contract.
+
 ## 0.13.0 - 2026-09-28
 
 ### Added
