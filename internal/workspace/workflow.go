@@ -80,6 +80,7 @@ const (
 	WorkflowDiscoveryNotCreated WorkflowDiscoveryState = "not-created"
 )
 
+// specKitBridgeCommands are required in every supported Spec Kit integration.
 var specKitBridgeCommands = []string{
 	"speckit-analyze",
 	"speckit-checklist",
@@ -90,6 +91,11 @@ var specKitBridgeCommands = []string{
 	"speckit-plan",
 	"speckit-specify",
 	"speckit-tasks",
+}
+
+// specKitOptionalBridgeCommands are bridged only when the installed provider ships them;
+// Spec Kit 1.x no longer installs speckit-taskstoissues by default.
+var specKitOptionalBridgeCommands = []string{
 	"speckit-taskstoissues",
 }
 
@@ -231,7 +237,7 @@ func applyRuntimeDiscovery(result WorkflowResult, knowledge string, definition W
 	if err := finishWorkflowAudit(auditPath, attempt, "succeeded", ""); err != nil {
 		return result, workflowFailure("workflow-audit-finalization-failed", "não foi possível finalizar a auditoria do workflow", "verifique as permissões de knowledge/runs e tente novamente")
 	}
-	if err := createRuntimeBridge(filepath.Dir(knowledge), target, integrationRoot); err != nil {
+	if err := createRuntimeBridge(filepath.Dir(knowledge), target, integrationRoot, runtimeBridgeCommands(knowledge, integrationRoot)); err != nil {
 		result.Discovery = WorkflowDiscoveryNotCreated
 		return result, workflowFailure("agent-discovery-failed", "não foi possível preparar descoberta local do agente", "verifique permissões e artefatos de agente na raiz do workspace")
 	}
@@ -264,20 +270,40 @@ func validateRuntimeIntegration(knowledge, relative string) error {
 		return err
 	}
 	for _, command := range specKitBridgeCommands {
-		path := filepath.Join(root, command, "SKILL.md")
-		info, err := os.Lstat(path)
-		if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Size() == 0 {
-			return errors.New("skill ausente ou inválida")
-		}
-		content, err := os.ReadFile(path)
-		if err != nil || !skillHasRequiredMetadata(string(content), command) {
+		if !validIntegrationSkill(root, command) {
 			return errors.New("skill ausente ou inválida")
 		}
 	}
 	return nil
 }
 
-func createRuntimeBridge(workspaceRoot string, target WorkflowRuntimeTarget, integrationRoot string) error {
+func validIntegrationSkill(root, command string) bool {
+	path := filepath.Join(root, command, "SKILL.md")
+	info, err := os.Lstat(path)
+	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Size() == 0 {
+		return false
+	}
+	content, err := os.ReadFile(path)
+	return err == nil && skillHasRequiredMetadata(string(content), command)
+}
+
+// runtimeBridgeCommands returns the required commands plus the optional ones the
+// validated integration actually provides.
+func runtimeBridgeCommands(knowledge, integrationRoot string) []string {
+	commands := append([]string{}, specKitBridgeCommands...)
+	root, err := safeWorkflowPath(knowledge, integrationRoot)
+	if err != nil {
+		return commands
+	}
+	for _, command := range specKitOptionalBridgeCommands {
+		if validIntegrationSkill(root, command) {
+			commands = append(commands, command)
+		}
+	}
+	return commands
+}
+
+func createRuntimeBridge(workspaceRoot string, target WorkflowRuntimeTarget, integrationRoot string, commands []string) error {
 	root, err := safeBridgePath(workspaceRoot, target.DiscoveryRoot)
 	if err != nil {
 		return err
@@ -285,7 +311,7 @@ func createRuntimeBridge(workspaceRoot string, target WorkflowRuntimeTarget, int
 	if err := ensureRegularDirectoryUnder(workspaceRoot, root); err != nil {
 		return err
 	}
-	for _, command := range specKitBridgeCommands {
+	for _, command := range commands {
 		directory := filepath.Join(root, command)
 		if err := ensureRegularDirectoryUnder(workspaceRoot, directory); err != nil {
 			return err
