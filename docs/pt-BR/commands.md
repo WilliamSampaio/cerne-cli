@@ -7,7 +7,7 @@
 Execute `cerne <comando> --help` para consultar o contrato completo implementado pela sua versão
 instalada.
 
-<!-- AUTO-GENERATED: manter sincronizado com cmd/cerne/main.go e os contratos do CLI. -->
+<!-- AUTO-GENERATED: manter sincronizado com cmd/cerne/ e os contratos do CLI. -->
 
 ## Instalador standalone
 

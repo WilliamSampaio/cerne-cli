@@ -7,7 +7,7 @@
 Cerne supports English and Brazilian Portuguese for human-readable output. Run
 `cerne <command> --help` for the complete contract implemented by your installed version.
 
-<!-- AUTO-GENERATED: keep synchronized with cmd/cerne/main.go and the CLI contracts. -->
+<!-- AUTO-GENERATED: keep synchronized with cmd/cerne/ and the CLI contracts. -->
 
 ## Standalone installer
 

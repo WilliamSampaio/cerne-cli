@@ -7,7 +7,7 @@
 La CLI admite inglés y portugués de Brasil para los mensajes dirigidos a personas. Ejecuta
 `cerne <comando> --help` para consultar el contrato completo implementado por tu versión instalada.
 
-<!-- AUTO-GENERATED: mantener sincronizado con cmd/cerne/main.go y los contratos de la CLI. -->
+<!-- AUTO-GENERATED: mantener sincronizado con cmd/cerne/ y los contratos de la CLI. -->
 
 ## Instalador standalone
 
