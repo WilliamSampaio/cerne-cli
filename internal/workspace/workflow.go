@@ -119,7 +119,7 @@ func SetupWorkflow(start string, resolve WorkflowResolver) (WorkflowResult, erro
 func SetupWorkflowWithRuntime(start string, resolve WorkflowResolver, agent string) (WorkflowResult, error) {
 	root, manifestPath, err := locateWorkspace(start)
 	if err != nil {
-		return WorkflowResult{}, workflowFailure("workspace-not-found", "workspace Cerne não localizado", "execute o comando dentro de um workspace Cerne")
+		return WorkflowResult{}, workflowFailure("workspace-not-found", "workspace Cerne não localizado", "crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>")
 	}
 	data, err := readManifest(manifestPath)
 	if err != nil || data.VersionErr != nil || data.WorkflowErr != nil {
@@ -225,14 +225,14 @@ func applyRuntimeDiscovery(result WorkflowResult, knowledge string, definition W
 		if auditErr := finishWorkflowAudit(auditPath, attempt, "failed", "agent-integration-failed"); auditErr != nil {
 			return result, workflowFailure("workflow-audit-finalization-failed", "não foi possível finalizar a auditoria do workflow", "verifique as permissões de knowledge/runs e tente novamente")
 		}
-		return result, workflowFailure("agent-integration-failed", "integração do agente não concluiu", "corrija ou atualize o provider e tente novamente")
+		return result, workflowFailure("agent-integration-failed", "integração do agente não concluiu", "atualize o provider e rode de novo cerne workflow setup --runtime <claude|codex>")
 	}
 	integrationRoot, err := findRuntimeIntegrationRoot(knowledge, target)
 	if err != nil {
 		if auditErr := finishWorkflowAudit(auditPath, attempt, "failed", "agent-layout-invalid"); auditErr != nil {
 			return result, workflowFailure("workflow-audit-finalization-failed", "não foi possível finalizar a auditoria do workflow", "verifique as permissões de knowledge/runs e tente novamente")
 		}
-		return result, workflowFailure("agent-integration-incomplete", "integração do agente incompleta", "instale uma versão compatível do provider e tente novamente")
+		return result, workflowFailure("agent-integration-incomplete", "integração do agente incompleta", "instale uma versão compatível do provider e rode de novo cerne workflow setup --runtime <claude|codex>")
 	}
 	if err := finishWorkflowAudit(auditPath, attempt, "succeeded", ""); err != nil {
 		return result, workflowFailure("workflow-audit-finalization-failed", "não foi possível finalizar a auditoria do workflow", "verifique as permissões de knowledge/runs e tente novamente")

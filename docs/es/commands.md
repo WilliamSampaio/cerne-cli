@@ -189,6 +189,10 @@ Localiza el workspace ancestro más cercano desde el directorio actual y lee amb
 Reconoce árboles limpios o con cambios, detached HEAD y repositorios sin commits. No ejecuta fetch
 ni compara con remotos.
 
+El informe termina con la línea del próximo comando sugerido, que nunca se ejecuta:
+`cerne workflow setup` cuando el workflow declarado aún no está preparado, y `cerne context --json`
+en los demás casos. Usa el mismo estado de workflow que informa `cerne context --json`.
+
 ## `cerne link <ruta> [--as <nombre>] [--replace]`
 
 Vincula como `source` un repositorio Git local no bare con árbol de trabajo. Acepta rutas relativas,

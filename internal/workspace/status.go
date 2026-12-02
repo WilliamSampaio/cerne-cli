@@ -130,7 +130,7 @@ func workspaceRepositories(root string, data manifest) ([]RepositoryParticipant,
 func locateWorkspace(start string) (string, string, error) {
 	current, err := filepath.Abs(start)
 	if err != nil {
-		return "", "", statusFailure("workspace-not-found", "workspace Cerne não localizado", start, "execute o comando dentro de um workspace Cerne")
+		return "", "", statusFailure("workspace-not-found", "workspace Cerne não localizado", start, "crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>")
 	}
 	if info, err := os.Stat(current); err == nil && !info.IsDir() {
 		current = filepath.Dir(current)
@@ -155,7 +155,7 @@ func locateWorkspace(start string) (string, string, error) {
 		path := filepath.Join(candidate, "knowledge", "cerne.json")
 		return "", "", statusFailure("manifest-missing", "manifesto Cerne ausente", path, "restaure knowledge/cerne.json ou execute em outro workspace")
 	}
-	return "", "", statusFailure("workspace-not-found", "workspace Cerne não localizado", start, "execute o comando dentro de um workspace Cerne")
+	return "", "", statusFailure("workspace-not-found", "workspace Cerne não localizado", start, "crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>")
 }
 
 func looksLikeWorkspace(root string) bool {

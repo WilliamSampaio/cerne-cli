@@ -229,6 +229,11 @@ Report:
   Shows project, absolute workspace path, and each repository's path, branch,
   commit, state, and modified, staged, and untracked counts.
 
+Next command:
+  The report ends with the suggested next command, without running it:
+  cerne workflow setup when the declared workflow is not prepared yet;
+  cerne context --json otherwise.
+
 Output:
   Report and help use stdout. Invalid usage and failures use stderr.
   Status 0: report or help; 1: operational failure; 2: invalid usage.
@@ -410,7 +415,7 @@ Precedence:
 	"context.component.source":                                "Source",
 	"context.component.workflow":                              "Workflow",
 	"context.problem.workspace-not-found.detail":              "not found",
-	"context.problem.workspace-not-found.correction":          "run the command inside a Cerne workspace",
+	"context.problem.workspace-not-found.correction":          "create a workspace with cerne init <project-name> or restore one with cerne restore <knowledge-origin> --clone <source-origin>",
 	"context.problem.manifest-invalid.detail":                 "missing or invalid",
 	"context.problem.manifest-invalid.correction":             "repair or restore knowledge/cerne.json",
 	"context.problem.manifest-version-unsupported.detail":     "unsupported version",
@@ -515,6 +520,7 @@ Effects:
 	"status.modified":                                   "  Modified: %d\n",
 	"status.staged":                                     "  Staged: %d\n",
 	"status.untracked":                                  "  Untracked: %d\n",
+	"status.next":                                       "Next command: %s\n",
 	"status.repository.knowledge":                       "Knowledge",
 	"status.repository.source":                          "Source",
 	"status.label.path":                                 "Path",

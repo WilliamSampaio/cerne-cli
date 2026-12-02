@@ -182,6 +182,10 @@ Locates the nearest workspace from the current directory and reads both reposito
 clean and pending worktrees, detached HEAD, and repositories without commits. It does not fetch or
 compare with remotes.
 
+The report ends with `Next command:` and the suggested command, which is never run:
+`cerne workflow setup` when the declared workflow is not prepared yet, and `cerne context --json`
+otherwise. It uses the same workflow state that `cerne context --json` reports.
+
 ## `cerne link <path> [--as <name>] [--replace]`
 
 Links a local non-bare Git repository with a worktree as `source`. Relative and absolute paths are
