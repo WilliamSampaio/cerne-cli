@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/WilliamSampaio/cerne-cli/internal/localization"
 )
 
 func TestCLIWorkflowInitPendingResumeIdempotentAndFailure(t *testing.T) {
@@ -278,5 +280,24 @@ func TestCLIWorkflowUsageAndHelp(t *testing.T) {
 	status, stdout, stderr = executeCLI(t, binary, root, nil, "workflow", "setup")
 	if status != 1 || stdout != "" || !strings.Contains(stderr, "workflow não configurado") {
 		t.Fatalf("status=%d stdout=%q stderr=%q", status, stdout, stderr)
+	}
+}
+
+func TestAgentIntegrationCorrectionsCiteWorkflowSetup(t *testing.T) {
+	for _, test := range []struct {
+		language localization.Language
+		code     string
+		want     string
+	}{
+		{localization.PortugueseBrazil, "agent-integration-failed", "correção: atualize o provider e rode de novo cerne workflow setup --runtime <claude|codex>\n"},
+		{localization.PortugueseBrazil, "agent-integration-incomplete", "correção: instale uma versão compatível do provider e rode de novo cerne workflow setup --runtime <claude|codex>\n"},
+		{localization.English, "agent-integration-failed", "correction: update the provider and run cerne workflow setup --runtime <claude|codex> again\n"},
+		{localization.English, "agent-integration-incomplete", "correction: install a compatible provider version and run cerne workflow setup --runtime <claude|codex> again\n"},
+	} {
+		var output strings.Builder
+		renderFailure(&output, localizer{language: test.language}, "workflow", test.code, "", "", "")
+		if !strings.HasSuffix(output.String(), test.want) {
+			t.Errorf("%s %s: %q", test.language, test.code, output.String())
+		}
 	}
 }

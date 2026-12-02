@@ -55,7 +55,7 @@ func TestCLIGlobalHelpAndVersion(t *testing.T) {
 		expected string
 	}{
 		{"--help", (localizer{language: localization.Default}).text(messageGlobalHelp)},
-		{"--version", "cerne 0.13.2\n"},
+		{"--version", "cerne 0.14.0\n"},
 	} {
 		t.Run(test.argument, func(t *testing.T) {
 			status, stdout, stderr := executeCLI(t, binary, t.TempDir(), skillHomeEnvironment(t.TempDir()), test.argument)
@@ -175,7 +175,7 @@ func TestCLIEnglishFailuresAndNeutralVersion(t *testing.T) {
 		}
 	}
 	status, stdout, stderr := executeCLI(t, binary, t.TempDir(), environment, "--lang", "en", "--version")
-	if status != 0 || stdout != "cerne 0.13.2\n" || stderr != "" {
+	if status != 0 || stdout != "cerne 0.14.0\n" || stderr != "" {
 		t.Fatalf("version: status=%d stdout=%q stderr=%q", status, stdout, stderr)
 	}
 }
@@ -257,7 +257,7 @@ func TestRenderDiagnosisAndStatusLayoutWithNoColor(t *testing.T) {
 				{Name: "knowledge", Path: "/tmp/example/knowledge", Branch: "main", Commit: "abc1234", State: workspace.RepositoryClean},
 			},
 		}
-		renderStatus(f, report, localizer{language: localization.Default})
+		renderStatus(f, report, "cerne context --json", localizer{language: localization.Default})
 
 		content, err := os.ReadFile(f.Name())
 		if err != nil {

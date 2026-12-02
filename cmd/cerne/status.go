@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/WilliamSampaio/cerne-cli/internal/gitexec"
+	"github.com/WilliamSampaio/cerne-cli/internal/workflowexec"
 	"github.com/WilliamSampaio/cerne-cli/internal/workspace"
 )
 
@@ -25,6 +26,11 @@ Relatório:
   Exibe projeto, caminho absoluto do workspace e, para knowledge e source,
   caminho, branch, commit, estado e contagens de modificados, stage e não
   rastreados.
+
+Próximo comando:
+  O relatório termina com o próximo comando sugerido, sem executá-lo:
+  cerne workflow setup quando o workflow declarado ainda não foi preparado;
+  cerne context --json nos demais casos.
 
 Estados especiais:
   Branch: detached HEAD quando não há branch simbólica.
@@ -73,16 +79,22 @@ func runStatus(args []string, stdout, stderr io.Writer, messages localizer) int 
 		}
 		return 1
 	}
-	renderStatus(stdout, report, messages)
+	var state workspace.ContextWorkflowState
+	if workflow := workspace.Context(current, workflowexec.Describe).Workflow; workflow != nil {
+		state = workflow.State
+	}
+	renderStatus(stdout, report, nextCommand(state), messages)
 	return 0
 }
 
-func renderStatus(stdout io.Writer, report workspace.WorkspaceReport, messages localizer) {
+func renderStatus(stdout io.Writer, report workspace.WorkspaceReport, next string, messages localizer) {
 	if !layoutEnabled(stdout) {
 		renderStatusPlain(stdout, report, messages)
-		return
+	} else {
+		renderStatusStyled(stdout, report, messages)
 	}
-	renderStatusStyled(stdout, report, messages)
+	fmt.Fprintln(stdout)
+	fmt.Fprint(stdout, messages.text("status.next", styledText(stdout, next, ansiBold)))
 }
 
 // statusRepositoryLabel devolve o rótulo traduzido de knowledge e source; para um repositório

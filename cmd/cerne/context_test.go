@@ -73,6 +73,11 @@ func TestCLIContextHumanHelpAndFailures(t *testing.T) {
 		t.Fatalf("outside: status=%d stdout=%q stderr=%q", status, stdout, stderr)
 	}
 
+	status, stdout, stderr = executeCLI(t, binary, outside, nil, "context")
+	if status != 1 || stderr != "" || !strings.HasSuffix(stdout, "✗ Workspace: não localizado\n  Correção: crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>\n") {
+		t.Fatalf("outside human: status=%d stdout=%q stderr=%q", status, stdout, stderr)
+	}
+
 	status, stdout, stderr = executeCLI(t, binary, outside, nil, "context", "--json", "extra")
 	if status != 2 || stdout != "" || stderr != "erro: argumento inválido\nuso: cerne context [--json]\n" {
 		t.Fatalf("usage: status=%d stdout=%q stderr=%q", status, stdout, stderr)

@@ -28,7 +28,7 @@ func TestRenderStatusColorOnTTY(t *testing.T) {
 			{Name: "source", Path: "/tmp/example/source", Branch: "main", Commit: "def5678", State: workspace.RepositoryPending},
 		},
 	}
-	renderStatus(f, report, localizer{language: localization.Default})
+	renderStatus(f, report, "cerne context --json", localizer{language: localization.Default})
 
 	content, err := os.ReadFile(f.Name())
 	if err != nil {
@@ -63,7 +63,7 @@ func TestRenderStatusAlignmentAcrossLanguages(t *testing.T) {
 		t.Run(string(language), func(t *testing.T) {
 			f := withTerminal(t, true)
 			t.Setenv("NO_COLOR", "")
-			renderStatus(f, report, localizer{language: language})
+			renderStatus(f, report, "cerne context --json", localizer{language: language})
 
 			content, err := os.ReadFile(f.Name())
 			if err != nil {
@@ -294,5 +294,102 @@ func expectedStatus(root, project string, repositories ...repositoryExpectation)
 		output.WriteString("  Em stage: " + strconv.Itoa(repository.Staged) + "\n")
 		output.WriteString("  Não rastreados: " + strconv.Itoa(repository.Untracked) + "\n")
 	}
+	output.WriteString("\nPróximo comando: cerne context --json\n")
 	return output.String()
+}
+
+func TestCLIStatusNextCommand(t *testing.T) {
+	gitPath, err := exec.LookPath("git")
+	if err != nil {
+		t.Skip("Git não está disponível")
+	}
+	binary := buildCLI(t)
+
+	t.Run("english without workflow", func(t *testing.T) {
+		root := initWorkspaceWithCLI(t, binary, t.TempDir(), "example")
+		environment := replaceEnvironment(portugueseTestEnvironment(), "CERNE_LANG", "en")
+		status, stdout, stderr := executeCLI(t, binary, root, environment, "status")
+		if status != 0 || stderr != "" || !strings.HasSuffix(stdout, "\n\nNext command: cerne context --json\n") {
+			t.Fatalf("status = %d\nstdout = %q\nstderr = %q", status, stdout, stderr)
+		}
+	})
+
+	t.Run("pending workflow", func(t *testing.T) {
+		gitDir := filepath.Dir(gitPath)
+		if _, err := os.Stat(filepath.Join(gitDir, "specify")); err == nil {
+			t.Skip("specify está no mesmo diretório do Git")
+		}
+		environment := replaceEnvironment(portugueseTestEnvironment(), "PATH", gitDir)
+		parent := t.TempDir()
+		status, stdout, stderr := executeCLI(t, binary, parent, environment, "init", "example", "--workflow", "speckit")
+		if status != 0 {
+			t.Fatalf("init status = %d\nstdout = %q\nstderr = %q", status, stdout, stderr)
+		}
+		root := filepath.Join(parent, "example")
+		status, stdout, stderr = executeCLI(t, binary, root, environment, "status")
+		if status != 0 || stderr != "" || !strings.HasSuffix(stdout, "\n\nPróximo comando: cerne workflow setup\n") {
+			t.Fatalf("status = %d\nstdout = %q\nstderr = %q", status, stdout, stderr)
+		}
+	})
+
+	t.Run("help and failures have no next command", func(t *testing.T) {
+		for _, args := range [][]string{{"status", "--help"}, {"status", "extra"}, {"status"}} {
+			_, stdout, stderr := executeCLI(t, binary, t.TempDir(), nil, args...)
+			if strings.Contains(stdout+stderr, "Próximo comando: cerne") {
+				t.Fatalf("%v mostrou o próximo comando\nstdout = %q\nstderr = %q", args, stdout, stderr)
+			}
+		}
+	})
+}
+
+const (
+	workspaceNotFoundCorrectionPT = "correção: crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>\n"
+	workspaceNotFoundCorrectionEN = "correction: create a workspace with cerne init <project-name> or restore one with cerne restore <knowledge-origin> --clone <source-origin>\n"
+)
+
+func TestCLIWorkspaceNotFoundCorrectionCitesCommands(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("Git não está disponível")
+	}
+	binary := buildCLI(t)
+	other := t.TempDir()
+	for _, language := range []struct{ code, correction string }{{"pt-BR", workspaceNotFoundCorrectionPT}, {"en", workspaceNotFoundCorrectionEN}} {
+		environment := replaceEnvironment(portugueseTestEnvironment(), "CERNE_LANG", language.code)
+		for _, args := range [][]string{{"status"}, {"link", other}, {"unlink", "extra"}, {"workflow", "setup"}} {
+			status, stdout, stderr := executeCLI(t, binary, t.TempDir(), environment, args...)
+			if status != 1 || stdout != "" || !strings.HasSuffix(stderr, language.correction) {
+				t.Fatalf("%s %v: status = %d\nstdout = %q\nstderr = %q", language.code, args, status, stdout, stderr)
+			}
+		}
+	}
+}
+
+func TestRenderStatusNextCommandStyles(t *testing.T) {
+	report := workspace.WorkspaceReport{ProjectName: "example", Root: "/tmp/example"}
+
+	t.Run("bold command on color terminal", func(t *testing.T) {
+		f := withTerminal(t, true)
+		t.Setenv("NO_COLOR", "")
+		renderStatus(f, report, "cerne workflow setup", localizer{language: localization.PortugueseBrazil})
+		content, err := os.ReadFile(f.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasSuffix(string(content), "\nPróximo comando: "+ansiBold+"cerne workflow setup"+ansiReset+"\n") {
+			t.Fatalf("saída = %q", content)
+		}
+	})
+
+	t.Run("plain with NO_COLOR on terminal", func(t *testing.T) {
+		f := withTerminal(t, true)
+		t.Setenv("NO_COLOR", "1")
+		renderStatus(f, report, "cerne context --json", localizer{language: localization.English})
+		content, err := os.ReadFile(f.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasSuffix(string(content), "\n\nNext command: cerne context --json\n") || strings.Contains(string(content), "\x1b[") {
+			t.Fatalf("saída = %q", content)
+		}
+	})
 }

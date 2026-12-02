@@ -5,6 +5,20 @@ All notable changes to Cerne are documented in this file. This project follows
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-02
+
+### Changed
+
+- `cerne status` now ends with the suggested next command, never running it: `cerne workflow setup`
+  when the declared workflow is not prepared yet, and `cerne context --json` otherwise (same workflow
+  state as `cerne context --json`).
+- When a command runs outside a Cerne workspace, the correction now names the commands that fix it:
+  `cerne init <project-name>` or `cerne restore <knowledge-origin> --clone <source-origin>`. This
+  applies to `status`, `link`, `unlink`, `workflow setup`, and the human output of `context`.
+- Agent integration failures in `cerne workflow setup --runtime` now tell you to run
+  `cerne workflow setup --runtime <claude|codex>` again after updating the provider.
+- JSON output and exit statuses are unchanged.
+
 ## 0.13.2 - 2026-12-01
 
 ### Fixed

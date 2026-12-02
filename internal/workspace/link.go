@@ -114,7 +114,7 @@ func Link(start string, request LinkRequest, inspect LinkGitInspect) (LinkResult
 func locateLinkWorkspace(start string) (string, string, error) {
 	current, err := filepath.Abs(start)
 	if err != nil {
-		return "", "", linkFailure("workspace-not-found", "workspace Cerne não localizado", start, "execute o comando dentro de um workspace Cerne")
+		return "", "", linkFailure("workspace-not-found", "workspace Cerne não localizado", start, "crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>")
 	}
 	if info, err := os.Stat(current); err == nil && !info.IsDir() {
 		current = filepath.Dir(current)
@@ -138,7 +138,7 @@ func locateLinkWorkspace(start string) (string, string, error) {
 		path := filepath.Join(candidate, "knowledge", "cerne.json")
 		return "", "", linkFailure("manifest-missing", "manifesto Cerne ausente", path, "restaure knowledge/cerne.json ou execute em outro workspace")
 	}
-	return "", "", linkFailure("workspace-not-found", "workspace Cerne não localizado", start, "execute o comando dentro de um workspace Cerne")
+	return "", "", linkFailure("workspace-not-found", "workspace Cerne não localizado", start, "crie um workspace com cerne init <nome-do-projeto> ou restaure um com cerne restore <origem-knowledge> --clone <origem-source>")
 }
 
 func readLinkManifest(path string) (linkManifest, error) {
