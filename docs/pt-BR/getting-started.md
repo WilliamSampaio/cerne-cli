@@ -31,16 +31,12 @@ curl --proto '=https' --tlsv1.2 -fsSL \
   https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh
 ```
 
-Instale uma versão fixa ou a skill opcional de Codex/Claude explicitamente:
+Instale uma versão fixa:
 
 ```sh
 curl --proto '=https' --tlsv1.2 -fsSL \
   https://github.com/WilliamSampaio/cerne-cli/releases/download/vX.Y.Z/install.sh |
   sh -s -- --version vX.Y.Z
-
-curl --proto '=https' --tlsv1.2 -fsSL \
-  https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh |
-  sh -s -- --runtime codex
 ```
 
 O instalador escreve somente `~/.local/bin/cerne`, nunca usa `sudo` e nunca edita arquivos de
@@ -125,6 +121,18 @@ e depois execute:
 ```sh
 cerne workflow setup
 ```
+
+Para instalar também as skills opcionais do Cerne para um agente, use o instalador com `--runtime`:
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL \
+  https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh |
+  sh -s -- --runtime codex
+```
+
+`--runtime codex` e `--runtime claude` instalam todas as skills oficiais compatíveis;
+`--runtime gemini` instala somente a skill de fluxo Git. Se o Cerne já estiver instalado, rode
+`cerne skill install <codex|claude|gemini>`.
 
 ## Restaure um workspace existente
 
