@@ -83,8 +83,9 @@ cerne context
 ```
 
 `doctor` valida la estructura y los límites de seguridad. `status` resume el estado local de Git en
-ambos repositorios. `context` muestra las rutas y el workflow opcional detectado por Cerne. Estos
-comandos son de solo lectura. Los mensajes de la CLI se muestran actualmente en portugués.
+ambos repositorios y termina con el próximo comando sugerido. `context` muestra las rutas y el
+workflow opcional detectado por Cerne. Estos comandos son de solo lectura. Los mensajes de la CLI
+están en inglés por defecto; también pueden mostrarse en portugués de Brasil.
 
 ## Entiende la estructura
 

@@ -5,8 +5,9 @@
 
 [Getting started](getting-started.md) · [Commands](commands.md)
 
-Cerne prints errors and their suggested `correção:` to stderr. Follow that correction first. The
-CLI messages are currently in Portuguese, so the relevant messages are quoted below.
+Cerne prints errors and their suggested `correction:` to stderr. Follow that correction first.
+Messages are quoted below in English, the default language; in Brazilian Portuguese they start with
+`erro:` and `correção:`.
 
 ## `cerne` or Git is not found
 
@@ -17,13 +18,15 @@ installation with:
 cerne --version
 ```
 
-For `erro: Git indisponível`, install Git and make sure `git --version` works in the same shell.
+For `error: Git is unavailable`, install Git and make sure `git --version` works in the same shell.
 
 ## Workspace not found
 
-`erro: workspace Cerne não localizado` means the current directory is not inside a workspace that
+`error: Cerne workspace not found` means the current directory is not inside a workspace that
 contains `knowledge/cerne.json`. Enter the workspace before running `status`, `context`, `link`, or
-`workflow setup`.
+`workflow setup`. If you do not have one yet, the correction shows how to get it: create it with
+`cerne init <project-name>` or restore it on this machine with
+`cerne restore <knowledge-origin> --clone <source-origin>`.
 
 `cerne doctor` is different: run it from the workspace root.
 
@@ -70,7 +73,7 @@ Install the selected provider separately and run this inside the workspace:
 cerne workflow setup
 ```
 
-For `estrutura do workflow inválida ou parcial`, do not rerun setup repeatedly. Inspect and repair
+For `invalid or partial workflow layout`, do not rerun setup repeatedly. Inspect and repair
 the partial provider-owned directory, then run `cerne doctor` before trying again.
 
 ## A source clone leaves an incomplete workspace
@@ -96,6 +99,6 @@ recovery.
 
 ## The agent skill package is unavailable
 
-`erro: pacote oficial cerne-skills incorporado está inacessível` means the embedded package could
+`error: the embedded official cerne-skills package is unavailable` means the embedded package could
 not be materialized or validated. Check access to the system temporary directory and reinstall
 Cerne before retrying `cerne skill install <codex|claude|gemini>`.

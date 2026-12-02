@@ -83,7 +83,7 @@ cerne context
 ```
 
 `doctor` valida a estrutura e os limites de segurança do workspace. `status` resume o estado local
-do Git nos dois repositórios. `context` mostra os caminhos e o workflow opcional detectado pelo
+do Git nos dois repositórios e termina com o próximo comando sugerido. `context` mostra os caminhos e o workflow opcional detectado pelo
 Cerne. Esses comandos são somente leitura.
 
 ## Entenda a estrutura

@@ -214,7 +214,9 @@ cerne status
 ```
 
 The command reports the branch, abbreviated commit, worktree state, staged files, modified files,
-and untracked files for both repositories. Pending changes are information, not an error.
+and untracked files for both repositories. Pending changes are information, not an error. The
+report ends with the suggested next command (`cerne workflow setup` while the declared workflow is
+not prepared, `cerne context --json` otherwise); Cerne never runs it for you.
 
 ### 4. Evaluate a product idea (optional)
 
