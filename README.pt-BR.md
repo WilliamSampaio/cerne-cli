@@ -41,8 +41,7 @@ hospedagem, publica ou realiza deploy. Só acessa uma origem Git com `init --clo
 
 O executável `specify`, do Spec Kit, ou `openspec`, do OpenSpec, é opcional e necessário somente
 quando esse workflow é selecionado. O Cerne nunca instala nem atualiza essas ferramentas.
-Com Spec Kit, `--runtime codex|claude` também pode preparar a descoberta local de comandos na raiz do
-workspace; a escolha do agente não é gravada em `knowledge/cerne.json`.
+Veja o [passo 7 do início rápido](#7-adicione-um-workflow-de-especificação-e-skills-de-agente-opcional).
 
 ## Instalação
 
@@ -62,17 +61,6 @@ curl --proto '=https' --tlsv1.2 -fsSL \
   https://github.com/WilliamSampaio/cerne-cli/releases/download/vX.Y.Z/install.sh |
   sh -s -- --version vX.Y.Z
 ```
-
-Para instalar as skills opcionais de um agente no mesmo fluxo explícito:
-
-```sh
-curl --proto '=https' --tlsv1.2 -fsSL \
-  https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh |
-  sh -s -- --runtime codex
-```
-
-`--runtime codex` e `--runtime claude` instalam todas as skills oficiais compatíveis. `--runtime gemini`
-instala somente a skill de fluxo Git.
 
 O instalador escreve somente `~/.local/bin/cerne`, verifica checksums da release antes de substituir
 um arquivo regular, recusa destino como diretório ou symlink, nunca usa `sudo` e nunca edita perfis
@@ -170,32 +158,7 @@ cerne init meu-projeto --clone https://host/organizacao/aplicacao.git
 `--source` vincula um working tree Git local non-bare, resolve caminhos relativos a partir do
 diretório da invocação e nunca cria source interno nem altera o repositório externo. `--clone`
 aceita path local existente, `file`, HTTPS ou SSH (inclusive SCP-like), faz um clone padrão completo
-no `source` interno e mantém o remoto `origin`. `--source` e `--clone` são mutuamente exclusivas;
-qualquer uma pode ser combinada com `--workflow`.
-
-Para inicializar um workflow opcional de especificação durante a criação:
-
-```sh
-cerne init meu-projeto --workflow speckit
-cerne init meu-projeto --workflow speckit --runtime codex
-cerne init meu-projeto --workflow openspec
-cerne init meu-projeto --clone https://host/organizacao/aplicacao.git --workflow speckit
-```
-
-O Spec Kit mantém as especificações em `knowledge/specs` e controla `knowledge/.specify`. O
-OpenSpec usa `knowledge/openspec/specs` e controla `knowledge/openspec`, sem criar o diretório
-superior `knowledge/specs`. Produto, decisões, políticas e execuções permanecem comuns.
-
-Se o executável estiver ausente, o `init` ainda conclui, registra a escolha e avisa em stderr.
-Depois de instalar a ferramenta, execute `cerne workflow setup` de qualquer diretório dentro do
-workspace. O setup é idempotente; estruturas parciais ou com Git aninhado são recusadas.
-Quando `--runtime codex` ou `--runtime claude` é usado com Spec Kit, o Cerne também pede ao Spec Kit
-para criar a integração correspondente dentro de `knowledge` e grava pequenas pontes na raiz do
-workspace em `.agents/skills` ou `.claude/skills`. Essas pontes apontam de volta para `knowledge` e
-não contêm conhecimento privado, remotos, credenciais, dumps de ambiente ou paths absolutos. Para o
-Codex descobrir essas skills locais, inicie a sessão a partir da raiz do workspace Cerne; uma sessão
-iniciada dentro de `source/` não sobe para a raiz do workspace porque `source` é um repositório Git
-separado.
+no `source` interno e mantém o remoto `origin`. `--source` e `--clone` são mutuamente exclusivas.
 
 ### 2. Valide a estrutura
 
@@ -256,6 +219,50 @@ cerne link ../aplicacao-existente --replace
 
 Somente a referência do manifesto é alterada. O Cerne nunca copia, move, limpa, faz checkout,
 commit ou exclui o source anterior ou o novo.
+
+### 7. Adicione um workflow de especificação e skills de agente (opcional)
+
+O Cerne funciona sem escolher método nem agente: `init`, `status` e `context` bastam para manter o
+contexto fora do código do cliente e entregá-lo a qualquer agente. Quando você também quiser um
+workflow de especificação ou as skills oficiais do Cerne para um agente, use as opções abaixo.
+
+Para inicializar um workflow opcional de especificação durante a criação:
+
+```sh
+cerne init meu-projeto --workflow speckit
+cerne init meu-projeto --workflow speckit --runtime codex
+cerne init meu-projeto --workflow openspec
+cerne init meu-projeto --clone https://host/organizacao/aplicacao.git --workflow speckit
+```
+
+O Spec Kit mantém as especificações em `knowledge/specs` e controla `knowledge/.specify`. O
+OpenSpec usa `knowledge/openspec/specs` e controla `knowledge/openspec`, sem criar o diretório
+superior `knowledge/specs`. Produto, decisões, políticas e execuções permanecem comuns.
+
+Se o executável estiver ausente, o `init` ainda conclui, registra a escolha e avisa em stderr.
+Depois de instalar a ferramenta, execute `cerne workflow setup` de qualquer diretório dentro do
+workspace. O setup é idempotente; estruturas parciais ou com Git aninhado são recusadas.
+Quando `--runtime codex` ou `--runtime claude` é usado com Spec Kit, o Cerne também pede ao Spec Kit
+para criar a integração correspondente dentro de `knowledge` e grava pequenas pontes na raiz do
+workspace em `.agents/skills` ou `.claude/skills`. Essas pontes apontam de volta para `knowledge` e
+não contêm conhecimento privado, remotos, credenciais, dumps de ambiente ou paths absolutos. Para o
+Codex descobrir essas skills locais, inicie a sessão a partir da raiz do workspace Cerne; uma sessão
+iniciada dentro de `source/` não sobe para a raiz do workspace porque `source` é um repositório Git
+separado.
+
+`--workflow` pode ser combinado com `--source` ou `--clone`.
+
+Para instalar o Cerne e as skills opcionais de um agente num só passo:
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL \
+  https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh |
+  sh -s -- --runtime codex
+```
+
+`--runtime codex` e `--runtime claude` instalam todas as skills oficiais compatíveis. `--runtime gemini`
+instala somente a skill de fluxo Git. Se o Cerne já estiver instalado, rode
+`cerne skill install <codex|claude|gemini>`.
 
 ## Manifesto
 

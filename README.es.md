@@ -42,8 +42,7 @@ alojamiento, publica ni despliega. Solo accede a un origen Git con `init --clone
 
 El ejecutable `specify` de Spec Kit o `openspec` de OpenSpec es opcional y solo es necesario al
 seleccionar ese workflow. Cerne nunca instala ni actualiza estas herramientas.
-Con Spec Kit, `--runtime codex|claude` también puede preparar el descubrimiento local de comandos en
-la raíz del workspace; la elección del agente no se guarda en `knowledge/cerne.json`.
+Consulta el [paso 7 del inicio rápido](#7-añade-un-workflow-de-especificación-y-skills-de-agente-opcional).
 
 ## Instalación
 
@@ -63,17 +62,6 @@ curl --proto '=https' --tlsv1.2 -fsSL \
   https://github.com/WilliamSampaio/cerne-cli/releases/download/vX.Y.Z/install.sh |
   sh -s -- --version vX.Y.Z
 ```
-
-Para instalar las skills opcionales de un agente en el mismo flujo explícito:
-
-```sh
-curl --proto '=https' --tlsv1.2 -fsSL \
-  https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh |
-  sh -s -- --runtime codex
-```
-
-`--runtime codex` y `--runtime claude` instalan todas las skills oficiales compatibles. `--runtime gemini`
-instala solo la skill de flujo Git.
 
 El instalador escribe solo `~/.local/bin/cerne`, verifica checksums de la release antes de
 reemplazar un archivo regular, rechaza destinos que sean directorios o symlinks, nunca usa `sudo` y
@@ -174,31 +162,7 @@ cerne init mi-proyecto --clone https://host/organizacion/aplicacion.git
 de invocación y nunca crea un source interno ni modifica el repositorio externo. `--clone` acepta
 una ruta local existente, `file`, HTTPS o SSH (incluida la sintaxis SCP-like), realiza un clon
 estándar completo en el `source` interno y mantiene el remoto `origin`. `--source` y `--clone`
-son mutuamente excluyentes; cualquiera puede combinarse con `--workflow`.
-
-Para inicializar un workflow opcional de especificación durante la creación:
-
-```sh
-cerne init mi-proyecto --workflow speckit
-cerne init mi-proyecto --workflow speckit --runtime codex
-cerne init mi-proyecto --workflow openspec
-cerne init mi-proyecto --clone https://host/organizacion/aplicacion.git --workflow speckit
-```
-
-Spec Kit mantiene las especificaciones en `knowledge/specs` y controla `knowledge/.specify`.
-OpenSpec usa `knowledge/openspec/specs` y controla `knowledge/openspec`, sin crear el directorio
-superior `knowledge/specs`. Producto, decisiones, políticas y ejecuciones siguen siendo comunes.
-
-Si falta el ejecutable, `init` termina correctamente, registra la elección y advierte por stderr.
-Después de instalarlo, ejecuta `cerne workflow setup` desde cualquier directorio del workspace. El
-setup es idempotente; se rechazan estructuras parciales o con Git anidado.
-Cuando `--runtime codex` o `--runtime claude` se usa con Spec Kit, Cerne también pide a Spec Kit que
-cree la integración correspondiente dentro de `knowledge` y escribe pequeños puentes en la raíz del
-workspace en `.agents/skills` o `.claude/skills`. Esos puentes apuntan de vuelta a `knowledge` y no
-contienen conocimiento privado, remotos, credenciales, dumps de entorno ni rutas absolutas. Para que
-Codex descubra esas skills locales, inicia la sesión desde la raíz del workspace Cerne; una sesión
-iniciada dentro de `source/` no sube hasta la raíz del workspace porque `source` es un repositorio
-Git separado.
+son mutuamente excluyentes.
 
 ### 2. Valida la estructura
 
@@ -260,6 +224,51 @@ cerne link ../aplicacion-existente --replace
 
 Solo cambia la referencia del manifiesto. Cerne nunca copia, mueve, limpia, hace checkout, commit o
 elimina el source anterior ni el nuevo.
+
+### 7. Añade un workflow de especificación y skills de agente (opcional)
+
+Cerne funciona sin elegir método ni agente: `init`, `status` y `context` bastan para mantener el
+contexto fuera del código del cliente y entregarlo a cualquier agente. Cuando también quieras un
+workflow de especificación o las skills oficiales de Cerne para un agente, usa las opciones de
+abajo.
+
+Para inicializar un workflow opcional de especificación durante la creación:
+
+```sh
+cerne init mi-proyecto --workflow speckit
+cerne init mi-proyecto --workflow speckit --runtime codex
+cerne init mi-proyecto --workflow openspec
+cerne init mi-proyecto --clone https://host/organizacion/aplicacion.git --workflow speckit
+```
+
+Spec Kit mantiene las especificaciones en `knowledge/specs` y controla `knowledge/.specify`.
+OpenSpec usa `knowledge/openspec/specs` y controla `knowledge/openspec`, sin crear el directorio
+superior `knowledge/specs`. Producto, decisiones, políticas y ejecuciones siguen siendo comunes.
+
+Si falta el ejecutable, `init` termina correctamente, registra la elección y advierte por stderr.
+Después de instalarlo, ejecuta `cerne workflow setup` desde cualquier directorio del workspace. El
+setup es idempotente; se rechazan estructuras parciales o con Git anidado.
+Cuando `--runtime codex` o `--runtime claude` se usa con Spec Kit, Cerne también pide a Spec Kit que
+cree la integración correspondiente dentro de `knowledge` y escribe pequeños puentes en la raíz del
+workspace en `.agents/skills` o `.claude/skills`. Esos puentes apuntan de vuelta a `knowledge` y no
+contienen conocimiento privado, remotos, credenciales, dumps de entorno ni rutas absolutas. Para que
+Codex descubra esas skills locales, inicia la sesión desde la raíz del workspace Cerne; una sesión
+iniciada dentro de `source/` no sube hasta la raíz del workspace porque `source` es un repositorio
+Git separado.
+
+`--workflow` puede combinarse con `--source` o `--clone`.
+
+Para instalar Cerne y las skills opcionales de un agente en un solo paso:
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL \
+  https://github.com/WilliamSampaio/cerne-cli/releases/latest/download/install.sh |
+  sh -s -- --runtime codex
+```
+
+`--runtime codex` y `--runtime claude` instalan todas las skills oficiales compatibles. `--runtime gemini`
+instala solo la skill de flujo Git. Si Cerne ya está instalado, ejecuta
+`cerne skill install <codex|claude|gemini>`.
 
 ## Manifiesto
 
