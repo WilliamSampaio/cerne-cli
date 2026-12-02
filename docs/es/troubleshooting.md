@@ -5,8 +5,9 @@
 
 [Primeros pasos](getting-started.md) · [Comandos](commands.md)
 
-Cerne envía los errores y la `correção:` sugerida a stderr. Sigue primero esa corrección. Los
-mensajes de la CLI se muestran actualmente en portugués, por lo que se citan así a continuación.
+Cerne envía los errores y la `correction:` sugerida a stderr. Sigue primero esa corrección. La CLI
+no tiene mensajes en español: a continuación se citan en inglés, el idioma predeterminado; en
+portugués de Brasil empiezan con `erro:` y `correção:`.
 
 ## No se encuentra el comando `cerne` o Git
 
@@ -17,13 +18,15 @@ Confirma la instalación con:
 cerne --version
 ```
 
-Para `erro: Git indisponível`, instala Git y verifica que `git --version` funcione en el mismo shell.
+Para `error: Git is unavailable`, instala Git y verifica que `git --version` funcione en el mismo shell.
 
 ## No se encuentra el workspace
 
-`erro: workspace Cerne não localizado` significa que el directorio actual no está dentro de un
+`error: Cerne workspace not found` significa que el directorio actual no está dentro de un
 workspace que contenga `knowledge/cerne.json`. Entra en el workspace antes de ejecutar `status`,
-`context`, `link` o `workflow setup`.
+`context`, `link` o `workflow setup`. Si aún no tienes uno, la corrección indica cómo obtenerlo:
+créalo con `cerne init <project-name>` o restáuralo en esta máquina con
+`cerne restore <knowledge-origin> --clone <source-origin>`.
 
 `cerne doctor` es diferente: ejecútalo desde la raíz del workspace.
 
@@ -70,7 +73,7 @@ Instala por separado el provider elegido y ejecuta dentro del workspace:
 cerne workflow setup
 ```
 
-Para `estrutura do workflow inválida ou parcial`, no repitas el setup indefinidamente. Inspecciona
+Para `invalid or partial workflow layout`, no repitas el setup indefinidamente. Inspecciona
 y corrige el directorio parcial perteneciente al provider y ejecuta `cerne doctor` antes de volver a
 intentarlo.
 
@@ -97,6 +100,6 @@ durante la recuperación.
 
 ## El paquete de la skill del agente no está disponible
 
-`erro: pacote oficial cerne-skills incorporado está inacessível` significa que el paquete
+`error: the embedded official cerne-skills package is unavailable` significa que el paquete
 incorporado no pudo materializarse o validarse. Comprueba el acceso al directorio temporal del
 sistema y reinstala Cerne antes de repetir `cerne skill install <codex|claude|gemini>`.

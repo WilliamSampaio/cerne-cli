@@ -83,8 +83,9 @@ cerne context
 ```
 
 `doctor` validates the workspace structure and security boundaries. `status` summarizes local Git
-state for both repositories. `context` shows the paths and optional workflow detected by Cerne.
-These commands are read-only. CLI messages are currently displayed in Portuguese.
+state for both repositories and ends with the suggested next command. `context` shows the paths and
+optional workflow detected by Cerne. These commands are read-only. CLI messages are in English by
+default; see [Language](../../README.md#language) to switch to Brazilian Portuguese.
 
 ## Understand the layout
 

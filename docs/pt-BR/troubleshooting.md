@@ -22,7 +22,9 @@ Para `erro: Git indisponível`, instale o Git e verifique se `git --version` fun
 
 `erro: workspace Cerne não localizado` significa que o diretório atual não está dentro de um
 workspace que contenha `knowledge/cerne.json`. Entre no workspace antes de executar `status`,
-`context`, `link` ou `workflow setup`.
+`context`, `link` ou `workflow setup`. Se você ainda não tem um, a correção mostra como obtê-lo:
+crie com `cerne init <nome-do-projeto>` ou restaure nesta máquina com
+`cerne restore <origem-knowledge> --clone <origem-source>`.
 
 O `cerne doctor` é diferente: execute-o na raiz do workspace.
 

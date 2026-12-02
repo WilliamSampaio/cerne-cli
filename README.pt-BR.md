@@ -214,7 +214,9 @@ cerne status
 ```
 
 O comando mostra branch, commit abreviado, estado da árvore, arquivos em stage, modificados e não
-rastreados nos dois repositórios. Alterações pendentes são informação, não erro.
+rastreados nos dois repositórios. Alterações pendentes são informação, não erro. O relatório
+termina com o próximo comando sugerido (`cerne workflow setup` enquanto o workflow declarado não foi
+preparado, `cerne context --json` nos demais casos); o Cerne nunca o executa por você.
 
 ### 4. Avalie uma ideia de produto (opcional)
 
